@@ -1,0 +1,195 @@
+<Schema name="skladiste-struktura">
+
+  <!-- ===================== -->
+  <!-- DIMENZIJE (shared)    -->
+  <!-- ===================== -->
+
+  <!-- KATEGORIJA -->
+  <Dimension name="Kategorija">
+    <Hierarchy name="Kategorija" hasAll="true" primaryKey="IdKat">
+      <Table name="dim_kategorija"/>
+      <Level name="Naziv"
+             table="dim_kategorija"
+             column="IdKat"
+             nameColumn="Naziv"
+             uniqueMembers="true"
+             type="Numeric"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- VREME -->
+  <Dimension name="Vreme" type="TimeDimension">
+    <Hierarchy name="Vreme" hasAll="true" primaryKey="IdVre">
+      <Table name="dim_vreme"/>
+
+      <Level name="Godina"
+             table="dim_vreme"
+             column="Godina"
+             uniqueMembers="true"
+             type="Numeric"
+             levelType="TimeYears"/>
+
+      <Level name="Mesec"
+             table="dim_vreme"
+             column="Mesec"
+             uniqueMembers="false"
+             type="Numeric"
+             levelType="TimeMonths"/>
+
+      <Level name="Dan"
+             table="dim_vreme"
+             column="Dan"
+             uniqueMembers="false"
+             type="Numeric"
+             levelType="TimeDays"/>
+    </Hierarchy>
+  
+
+
+  </Dimension>
+
+  <!-- KORISNIK (glavna hijerarhija: Mesto -> Korisnik) + posebne hijerarhije za Pol i Uzrast -->
+  <Dimension name="Korisnik">
+
+    <!-- Glavna hijerarhija: mesto -> korisnik (snowflake join) -->
+    <Hierarchy name="Po mestu" hasAll="true"
+               primaryKey="IdKor"
+               primaryKeyTable="dim_korisnik">
+      <Join leftKey="IdMes" rightKey="IdMes">
+        <Table name="dim_korisnik"/>
+        <Table name="dim_mesto"/>
+      </Join>
+
+      <Level name="Mesto"
+             table="dim_mesto"
+             column="IdMes"
+             nameColumn="Mesto"
+             uniqueMembers="true"
+             type="Numeric"/>
+
+      <Level name="Korisnik"
+             table="dim_korisnik"
+             column="IdKor"
+             uniqueMembers="true"
+             type="Numeric"/>
+    </Hierarchy>
+
+    <!-- Posebna hijerarhija: Pol -->
+    <Hierarchy name="Po polu" hasAll="true" primaryKey="IdKor">
+      <Table name="dim_korisnik"/>
+      <Level name="Pol"
+             table="dim_korisnik"
+             column="Pol"
+             uniqueMembers="true"
+             type="String"/>
+    </Hierarchy>
+
+    <!-- Posebna hijerarhija: Uzrast -->
+    <Hierarchy name="Po uzrastu" hasAll="true" primaryKey="IdKor">
+      <Table name="dim_korisnik"/>
+      <Level name="Uzrast"
+             table="dim_korisnik"
+             column="Uzrast"
+             uniqueMembers="false"
+             type="Numeric"/>
+    </Hierarchy>
+
+  </Dimension>
+
+  <!-- ARTIKAL (join na kategoriju) -->
+  <Dimension name="Artikal">
+    <Hierarchy name="Artikal" hasAll="true"
+               primaryKey="IdArt"
+               primaryKeyTable="dim_artikal">
+      <Join leftKey="IdKat" rightKey="IdKat">
+        <Table name="dim_artikal"/>
+        <Table name="dim_kategorija"/>
+      </Join>
+
+      <Level name="Kategorija"
+             table="dim_kategorija"
+             column="IdKat"
+             nameColumn="Naziv"
+             uniqueMembers="true"
+             type="Numeric"/>
+
+      <Level name="Artikal"
+             table="dim_artikal"
+             column="IdArt"
+             nameColumn="Naziv"
+             uniqueMembers="true"
+             type="Numeric"/>
+    </Hierarchy>
+  </Dimension>
+
+
+  <!-- ===================== -->
+  <!-- KOCKA: PRODAJA        -->
+  <!-- ===================== -->
+
+  <Cube name="Prodaja" cache="true" enabled="true">
+    <Table name="fakt_prodaja"/>
+
+    <DimensionUsage name="Vreme" source="Vreme" foreignKey="IdVre"/>
+    <DimensionUsage name="Kategorija" source="Kategorija" foreignKey="IdKat"/>
+
+    <!-- Role-playing: ista dimenzija (Korisnik), dva FK-a u fact -->
+    <DimensionUsage name="Kupac" source="Korisnik" foreignKey="IdKup"/>
+    <DimensionUsage name="Prodavac" source="Korisnik" foreignKey="IdPro"/>
+
+    <Measure name="BrojProdatih"
+             column="BrojProdatih"
+             aggregator="sum"
+             datatype="Numeric"
+             formatString="#,#"/>
+
+    <Measure name="IznosProdatih"
+             column="IznosProdatih"
+             aggregator="sum"
+             datatype="Numeric"
+             formatString="#,#0.00"/>
+  </Cube>
+
+
+  <!-- ===================== -->
+  <!-- KOCKA: RECENZIJE      -->
+  <!-- ===================== -->
+
+  <Cube name="Recenzije" cache="true" enabled="true">
+    <Table name="fakt_recenzija"/>
+
+    <DimensionUsage name="Vreme" source="Vreme" foreignKey="IdVre"/>
+
+    <!-- OVO JE DODATO: Artikal u recenzijama (ako fakt_recenzija ima IdArt) -->
+    <DimensionUsage name="Artikal" source="Artikal" foreignKey="IdArt"/>
+
+    <!-- Role-playing korisnik -->
+    <DimensionUsage name="Kupac" source="Korisnik" foreignKey="IdKup"/>
+    <DimensionUsage name="Prodavac" source="Korisnik" foreignKey="IdPro"/>
+
+    <Measure name="BrojRecenzija"
+             column="BrojRecenzija"
+             aggregator="sum"
+             datatype="Numeric"/>
+
+    <Measure name="ProsecnaOcena"
+         column="Ocena"
+         aggregator="avg"
+         datatype="Numeric"
+         formatString="#0.00"/>
+
+<Measure name="MinOcena"
+         column="Ocena"
+         aggregator="min"
+         datatype="Numeric"
+         formatString="#0"/>
+
+<Measure name="MaxOcena"
+         column="Ocena"
+         aggregator="max"
+         datatype="Numeric"
+         formatString="#0"/>
+
+  </Cube>
+
+</Schema>

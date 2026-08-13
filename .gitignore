@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+*~
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Database backup/generated files
+*.dump
+*.backup

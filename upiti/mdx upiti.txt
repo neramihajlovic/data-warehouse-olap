@@ -1,0 +1,81 @@
+ukupan iznos prodatih po godinama
+
+SELECT
+  [Measures].[IznosProdatih] ON COLUMNS,
+  [Vreme].[Godina].Members ON ROWS
+FROM [Prodaja]
+
+
+
+
+a)
+SELECT
+  NON EMPTY [Vreme].[Godina].Members ON COLUMNS,
+  NON EMPTY [Kategorija].[Naziv].Members ON ROWS
+FROM [Prodaja]
+WHERE ([Measures].[IznosProdatih])
+
+
+b)
+SELECT
+  {[Measures].[BrojProdatih]} ON COLUMNS,
+  NON EMPTY [Prodavac].[Mesto].Members ON ROWS
+FROM [Prodaja]
+
+
+c)za svaku godinu svaki mesec
+
+SELECT
+  {[Measures].[BrojRecenzija]} ON COLUMNS,
+  NON EMPTY [Vreme].[Mesec].Members ON ROWS
+FROM [Recenzije]
+
+
+
+za samo mesece
+WITH
+MEMBER [Measures].[Mesec_1]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "1"))
+MEMBER [Measures].[Mesec_2]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "2"))
+MEMBER [Measures].[Mesec_3]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "3"))
+MEMBER [Measures].[Mesec_4]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "4"))
+MEMBER [Measures].[Mesec_5]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "5"))
+MEMBER [Measures].[Mesec_6]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "6"))
+MEMBER [Measures].[Mesec_7]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "7"))
+MEMBER [Measures].[Mesec_8]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "8"))
+MEMBER [Measures].[Mesec_9]  AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "9"))
+MEMBER [Measures].[Mesec_10] AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "10"))
+MEMBER [Measures].[Mesec_11] AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "11"))
+MEMBER [Measures].[Mesec_12] AS Aggregate(Filter(Descendants([Vreme].[Godina].Members, [Vreme].[Mesec]), [Vreme].CurrentMember.Name = "12"))
+
+SELECT
+  {
+    [Measures].[Mesec_1],[Measures].[Mesec_2],[Measures].[Mesec_3],[Measures].[Mesec_4],
+    [Measures].[Mesec_5],[Measures].[Mesec_6],[Measures].[Mesec_7],[Measures].[Mesec_8],
+    [Measures].[Mesec_9],[Measures].[Mesec_10],[Measures].[Mesec_11],[Measures].[Mesec_12]
+  } ON COLUMNS
+FROM [Recenzije]
+
+
+
+d)
+SELECT
+  NON EMPTY [Artikal].[Kategorija].Members ON COLUMNS,
+  NON EMPTY [Prodavac.Po mestu].Members ON ROWS
+FROM [Recenzije]
+WHERE ([Measures].[ProsecnaOcena])
+
+mesta u kolonama, kategorije u redovima
+SELECT
+  NON EMPTY [Prodavac.Po mestu].Members ON COLUMNS,
+  NON EMPTY [Artikal].[Kategorija].Members ON ROWS
+FROM [Recenzije]
+WHERE ([Measures].[ProsecnaOcena])
+
+
+e)
+SELECT
+  {[Measures].[MinOcena], [Measures].[MaxOcena]} ON COLUMNS,
+  NON EMPTY [Prodavac].[Korisnik].Members ON ROWS
+FROM [Recenzije]
+
+

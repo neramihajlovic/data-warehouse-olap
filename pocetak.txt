@@ -1,0 +1,4 @@
+U oba alata je potrebno dodati drivere za pristup bazi. Driveri koji su potrebni za ovaj kurs se nalaze na sajtu predmeta u driver folder.
+Dodaju se u navedene foldere:
+1. U okviru Schema Workbench, kopirati ih u folder drivers 
+2. U okviru Data Integration - Kettle, kopirati ih u folder lib
